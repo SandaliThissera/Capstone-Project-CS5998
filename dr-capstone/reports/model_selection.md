@@ -51,3 +51,5 @@ No model, setting or cut-off will be changed after seeing test results; results 
 - Metrics: QWK, accuracy, macro-F1, per-grade recall, referable AUC, sensitivity/specificity at the fixed cut-off.
 - CIs: 2000-resample bootstrap clustered by examination pair.
 - Results are reported whatever they are.
+
+Amendment (2026-12-05, still before any Messidor-2 prediction): the Messidor-2 reference file gives no grade for the 4 ungradable images, so the "secondary: all images" analysis is dropped. The analysis is on the 1,744 gradable images; the 4 excluded images are reported.

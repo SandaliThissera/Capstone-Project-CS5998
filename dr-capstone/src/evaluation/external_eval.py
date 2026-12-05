@@ -93,13 +93,10 @@ def main():
 
     df = man.merge(pr, on="image_id")
     results = []
-    main_df = df[df["gradable"] == 1].reset_index(drop=True)
+    print("ungradable images excluded (no reference grade exists):", int((df["gradable"] == 0).sum()))
+    main_df = df[(df["gradable"] == 1) & df["grade"].notna()].reset_index(drop=True)
     results.append(report(main_df, main_df[PCOLS].values, cutoff, a.boots, a.seed,
                           "PRIMARY: gradable images only"))
-    ung = int((df["gradable"] == 0).sum())
-    if ung:
-        results.append(report(df, df[PCOLS].values, cutoff, a.boots, a.seed,
-                              f"SECONDARY: all images including {ung} ungradable"))
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(results, indent=2))
     print("\nsaved", a.out, "(aggregate numbers only)")

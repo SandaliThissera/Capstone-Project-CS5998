@@ -13,9 +13,9 @@ import pandas as pd
 
 
 def build(images_dir, pairs_csv, grades_csv):
-    files = {p.name: str(p) for p in Path(images_dir).rglob("*") if p.is_file()
+    files = {p.name.lower(): str(p) for p in Path(images_dir).rglob("*") if p.is_file()
              and p.suffix.lower() in {".png", ".jpg", ".jpeg", ".tif", ".tiff"}}
-    pairs = pd.read_csv(pairs_csv)
+    pairs = pd.read_csv(pairs_csv, sep=None, engine="python")
     pairs.columns = [c.strip().lower() for c in pairs.columns]
     grades = pd.read_csv(grades_csv)
 
@@ -23,13 +23,14 @@ def build(images_dir, pairs_csv, grades_csv):
     for i, r in pairs.iterrows():
         for side in ("left", "right"):
             if isinstance(r[side], str):
-                pair_of[r[side].strip()] = i
+                pair_of[r[side].strip().lower()] = i
     df = grades.rename(columns={"adjudicated_dr_grade": "grade", "adjudicated_dme": "dme",
                                 "adjudicated_gradable": "gradable"}).copy()
-    df["path"] = df["image_id"].map(files)
+    df["key"] = df["image_id"].str.strip().str.lower()
+    df["path"] = df["key"].map(files)
     nxt = len(pairs)
     pid = []
-    for img in df["image_id"]:
+    for img in df["key"]:
         if img in pair_of:
             pid.append(pair_of[img])
         else:
@@ -42,10 +43,10 @@ def build(images_dir, pairs_csv, grades_csv):
         "rows in grades file": len(grades),
         "grades rows with an image on disk": int(df["path"].notna().sum()),
         "grades rows with no image on disk": int(df["path"].isna().sum()),
-        "images on disk with no grade": len(set(files) - set(grades["image_id"])),
+        "images on disk with no grade": len(set(files) - set(df["key"])),
         "images in pairs file": len(pair_of),
-        "pair-file images with no grade": len(set(pair_of) - set(grades["image_id"])),
-        "grades rows not in any pair": int((~df["image_id"].isin(pair_of)).sum()),
+        "pair-file images with no grade": len(set(pair_of) - set(df["key"])),
+        "grades rows not in any pair": int((~df["key"].isin(pair_of)).sum()),
         "exam pairs": int(df["pair_id"].nunique()),
         "gradable images": int((df["gradable"] == 1).sum()),
         "ungradable images": int((df["gradable"] == 0).sum()),
