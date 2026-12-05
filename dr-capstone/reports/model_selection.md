@@ -42,3 +42,12 @@ The test split is evaluated once, for these models only:
 - the classical baseline (gradient boosting on handcrafted features)
 
 No model, setting or cut-off will be changed after seeing test results; results are reported as obtained.
+
+## External validation protocol (declared 2026-12-05, before any Messidor-2 prediction)
+- Data: Messidor-2 (ADCIS images), reference grades from Krause et al. (Kaggle google-brain/messidor2-dr-grades).
+- Model: frozen final ensemble (3 seeds, 512 px, no class weights); referable cut-off 0.3519 from APTOS validation. No retraining, no re-tuning, no threshold change.
+- Primary analysis: gradable images only (adjudicated_gradable == 1). Secondary: all images.
+- Referable DR = adjudicated grade >= 2. DME not modelled.
+- Metrics: QWK, accuracy, macro-F1, per-grade recall, referable AUC, sensitivity/specificity at the fixed cut-off.
+- CIs: 2000-resample bootstrap clustered by examination pair.
+- Results are reported whatever they are.
