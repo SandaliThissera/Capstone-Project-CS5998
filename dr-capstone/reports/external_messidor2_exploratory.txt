@@ -1,0 +1,10 @@
+1744 images; AUC 0.921; prevalence of referable 0.262
+
+In-sample operating points (optimistic, chosen on the same data):
+  sensitivity >= 0.80: cut-off 0.023, sensitivity 0.801, specificity 0.871
+  sensitivity >= 0.90: cut-off 0.003, sensitivity 0.902, specificity 0.760
+  sensitivity >= 0.95: cut-off 0.001, sensitivity 0.952, specificity 0.651
+
+Cross-fitted (cut-off chosen on half the pairs, tested on the other half, 200 random splits):
+  cut-off median 0.001 (range 0.000 to 0.003); fixed APTOS cut-off was 0.352
+  sensitivity mean 0.947; specificity mean 0.653
